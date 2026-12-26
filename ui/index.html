@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Autopilot Agents Studio — Free YouTube Automation</title>
+  <style>
+    :root {
+      --bg: #070d13;
+      --panel: #0e1c25;
+      --panel-2: #122530;
+      --border: #20424e;
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --emerald: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+      --muted: #9eb3bf;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #102a36 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .shell { max-width: 1260px; margin: 0 auto; padding: 20px 22px 48px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 16px 20px; border: 1px solid var(--border); border-radius: 18px;
+      background: rgba(14, 28, 37, 0.92); backdrop-filter: blur(8px); margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+      font-weight: 800; font-size: 20px; color: var(--bg);
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 19px; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .engine-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .engine-bar select, .engine-bar input {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 13px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .badge.gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(245, 185, 66, 0.4); }
+    .badge.ok { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border-color: rgba(52, 211, 153, 0.4); }
+    .badge.err { background: rgba(248, 113, 113, 0.14); color: var(--red); border-color: rgba(248, 113, 113, 0.4); }
+
+    nav.tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    nav.tabs button {
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+      padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 13px;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover { color: var(--text); border-color: var(--cyan); }
+    nav.tabs button.active {
+      color: var(--bg); background: linear-gradient(135deg, var(--gold), #fcd34d);
+      border-color: var(--gold); box-shadow: 0 4px 18px rgba(245, 185, 66, 0.25);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .card p.sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--cyan), #06b6d4); color: var(--bg);
+      font-weight: 700; font-size: 14px; border: none; border-radius: 11px;
+      padding: 11px 18px; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn.gold { background: linear-gradient(135deg, var(--gold), #fbbf24); }
+    .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+    .mini {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .mini h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
+    .mini .score { font-size: 28px; font-weight: 800; color: var(--emerald); margin: 4px 0; }
+    .meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 11px; padding: 4px 9px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--cyan);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    pre.out {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; white-space: pre-wrap; font-size: 13px; color: #dbeafe; margin: 10px 0 0;
+    }
+    video, img.thumb {
+      max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #000;
+    }
+    .video-wrap { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 18px; align-items: start; margin-top: 14px; }
+    .status-line { font-size: 13px; color: var(--cyan); margin-left: 10px; }
+    @media (max-width: 720px) { .video-wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">YA</div>
+        <div>
+          <h1>YT Autopilot Agents Studio</h1>
+          <p>Free Local-First Skill Agents for Niche Research, Scripts, Voiceover &amp; 3D Video</p>
+        </div>
+      </div>
+      <div class="engine-bar">
+        <select id="providerSelect" title="Free AI Engine">
+          <option value="offline">Offline Built-In (Free, No Key)</option>
+          <option value="ollama">Ollama Local LLM (Free)</option>
+          <option value="gemini">Google Gemini Free Tier</option>
+          <option value="groq">Groq Free Tier</option>
+          <option value="openrouter">OpenRouter Free Models</option>
+        </select>
+        <input id="apiKeyInput" type="password" placeholder="Optional API key (kept local)" style="width: 195px;" />
+        <span id="providerBadge" class="badge ok">● Offline Ready</span>
+        <button class="btn ghost" style="padding:8px 12px;font-size:12px;" onclick="openOutputs()">Open Outputs</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="navTabs">
+      <button class="active" data-tab="autopilot">1-Click Autopilot</button>
+      <button data-tab="niche">Niche Scout</button>
+      <button data-tab="ideas">Ideas, Hooks &amp; Titles</button>
+      <button data-tab="script">Script &amp; SEO</button>
+      <button data-tab="video">3D Video &amp; Voice Studio</button>
+      <button data-tab="publish">Publish Pack</button>
+    </nav>
+
+    <!-- TAB 1: AUTOPILOT -->
+    <section id="tab-autopilot" class="tab-panel active">
+      <div class="card">
+        <h2>1-Click Full YouTube Pipeline</h2>
+        <p class="sub">Chains all 6 skill agents: Niche Scout → Idea/Title → Script/SEO → Free Voice → 3D Video → Thumbnail &amp; ZIP Pack.</p>
+        <div class="row">
+          <div>
+            <label>Channel Topic or Video Idea</label>
+            <input id="autoTopic" type="text" value="Free AI YouTube Automation Agents" />
+          </div>
+          <div>
+            <label>Video Format</label>
+            <select id="autoAspect">
+              <option value="9:16">Vertical Short (1080×1920, 30fps)</option>
+              <option value="16:9">Landscape Explainer (1920×1080, 30fps)</option>
+            </select>
+          </div>
+          <div>
+            <label>Voice Engine</label>
+            <select id="autoVoice">
+              <option value="edge">Edge-TTS Free Neural Voice</option>
+              <option value="silent">Silent + Groove SFX &amp; Timed Captions</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Repo URL to Pin / Include (optional)</label>
+            <input id="autoRepo" type="text" placeholder="https://github.com/username/yt-autopilot-agents" />
+          </div>
+          <div>
+            <label>Storefront URL (optional)</label>
+            <input id="autoStore" type="text" placeholder="https://www.getsauce.in/yourshop" />
+          </div>
+        </div>
+        <button id="btnAutopilot" class="btn gold" onclick="runAutopilot()">Run Full Autopilot Pipeline</button>
+        <span id="autoStatus" class="status-line"></span>
+        <div id="autoResult"></div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Runs &amp; Ready Outputs</h2>
+        <div id="recentRuns" class="meta">No runs yet — launch your first pipeline above.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NICHE SCOUT -->
+    <section id="tab-niche" class="tab-panel">
+      <div class="card">
+        <h2>Niche Scout Agent</h2>
+        <p class="sub">Finds high-demand, faceless-friendly niches using free YouTube autocomplete signals and monetization estimates.</p>
+        <div class="row">
+          <div>
+            <label>Enter Interest or Niche (blank = top curated niches)</label>
+            <input id="nicheInput" type="text" placeholder="e.g. AI automation tools, Excel templates, finance" />
+          </div>
+        </div>
+        <button class="btn" onclick="runNiche()">Scan Niche &amp; Live Keywords</button>
+        <span id="nicheStatus" class="status-line"></span>
+        <div id="nicheResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: IDEAS & TITLES -->
+    <section id="tab-ideas" class="tab-panel">
+      <div class="card">
+        <h2>Outlier Ideas, Frame-0 Hooks &amp; 10 Ranked Titles</h2>
+        <p class="sub">Validates every title against YouTube's 60-character mobile cutoff and flags Top 3 for Test &amp; Compare.</p>
+        <div class="row">
+          <div>
+            <label>Video Topic</label>
+            <input id="ideaTopic" type="text" value="Free AI YouTube Automation Agents" />
+          </div>
+        </div>
+        <button class="btn" onclick="runIdeas()">Generate Ideas, Hooks &amp; Titles</button>
+        <span id="ideaStatus" class="status-line"></span>
+        <div id="ideaResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCRIPT & SEO -->
+    <section id="tab-script" class="tab-panel">
+      <div class="card">
+        <h2>Script Builder, Humanizer &amp; SEO Validator</h2>
+        <p class="sub">Drafts Short + long-form scripts, scrubs AI buzzwords/em dashes, and checks chapters &amp; 500-char tag limits.</p>
+        <div class="row">
+          <div>
+            <label>Topic</label>
+            <input id="scriptTopic" type="text" value="Free AI YouTube Automation Agents" />
+          </div>
+          <div>
+            <label>GitHub Repo URL (optional)</label>
+            <input id="scriptRepo" type="text" placeholder="https://github.com/username/yt-autopilot-agents" />
+          </div>
+          <div>
+            <label>Product / Shop URL (optional)</label>
+            <input id="scriptStore" type="text" placeholder="https://www.getsauce.in/yourshop" />
+          </div>
+        </div>
+        <button class="btn" onclick="runScript()">Generate Script &amp; SEO Pack</button>
+        <button class="btn ghost" style="margin-left:8px;" onclick="runHumanize()">Scrub AI Slop</button>
+        <span id="scriptStatus" class="status-line"></span>
+        <div id="scriptResult" style="margin-top:14px;">
+          <label>Short Voiceover Script (Editable — also feeds Video Studio)</label>
+          <textarea id="shortScriptBox" placeholder="Click Generate Script above..."></textarea>
+          <div class="row" style="margin-top:12px;">
+            <div>
+              <label>YouTube Description (Chapters + 3 Hashtags)</label>
+              <textarea id="descBox" style="min-height:160px;"></textarea>
+            </div>
+            <div>
+              <label>Tags (Comma-separated, &lt;= 500 chars)</label>
+              <textarea id="tagsBox" style="min-height:90px;"></textarea>
+              <div id="seoBadges" class="chips"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: VIDEO STUDIO -->
+    <section id="tab-video" class="tab-panel">
+      <div class="card">
+        <h2>3D Video &amp; Free Voice Studio</h2>
+        <p class="sub">Renders 3D tilted cards over a scrolling horizon grid with bokeh sparks, 120 BPM groove SFX, and kinetic captions.</p>
+        <div class="row">
+          <div>
+            <label>Video Headline</label>
+            <input id="vidTitle" type="text" value="I Built Free YT Agents" />
+          </div>
+          <div>
+            <label>Format</label>
+            <select id="vidAspect">
+              <option value="9:16">Vertical Short (1080×1920)</option>
+              <option value="16:9">Landscape Explainer (1920×1080)</option>
+            </select>
+          </div>
+          <div>
+            <label>Voice Engine</label>
+            <select id="vidVoice">
+              <option value="edge">Edge-TTS (Free Neural)</option>
+              <option value="silent">Silent + Groove SFX</option>
+              <option value="file">Local Audio File Path</option>
+            </select>
+          </div>
+          <div>
+            <label>Edge Voice Preset</label>
+            <select id="edgeVoiceSelect"></select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Spoken Script</label>
+            <textarea id="vidScript">Wait! Still editing YouTube videos manually for hours? Run one Python script to open a free AI studio! Scout niches, write hooks, generate voiceover, and render a 3D Short automatically! Grab the free repo link pinned in the comments!</textarea>
+          </div>
+          <div>
+            <label>Optional Local WAV/MP3 Path (for "Local Audio File" mode)</label>
+            <input id="vidFilePath" type="text" placeholder="C:\path\to\your_voice.wav" />
+            <div style="margin-top:12px;">
+              <button id="btnRenderVid" class="btn gold" onclick="runVideo()">Generate 3D Video</button>
+              <span id="vidStatus" class="status-line"></span>
+            </div>
+          </div>
+        </div>
+        <div id="vidResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PUBLISH PACK -->
+    <section id="tab-publish" class="tab-panel">
+      <div class="card">
+        <h2>Publish &amp; Export Pack Agent</h2>
+        <p class="sub">Generates a 1280×720 thumbnail (&lt;2 MB), upload checklist JSON, SEO markdown, and ready-to-upload ZIP bundle.</p>
+        <div class="row">
+          <div>
+            <label>Thumbnail / Video Title</label>
+            <input id="packTitle" type="text" value="Free AI YouTube Studio" />
+          </div>
+          <div>
+            <label>Include Video Filename (optional)</label>
+            <input id="packVideoFile" type="text" placeholder="auto-filled after rendering" />
+          </div>
+        </div>
+        <button class="btn" onclick="runPack()">Build Thumbnail &amp; ZIP Pack</button>
+        <span id="packStatus" class="status-line"></span>
+        <div id="packResult"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll("#navTabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#navTabs button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function commonProvider() {
+      return {
+        provider: $("providerSelect").value,
+        api_key: $("apiKeyInput").value.trim(),
+      };
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    async function loadStatus() {
+      try {
+        const st = await (await fetch("/api/status")).json();
+        const vs = $("edgeVoiceSelect");
+        vs.innerHTML = (st.edge_voices || []).map((v) => `<option value="${v.id}">${v.label}</option>`).join("");
+        updateBadge(st.providers);
+        window.__providers = st.providers;
+        const rr = $("recentRuns");
+        if (st.recent_runs && st.recent_runs.length) {
+          rr.innerHTML = "<table><thead><tr><th>Run ID</th><th>Topic</th><th>Video</th><th>Pack</th><th>Time</th></tr></thead><tbody>" +
+            st.recent_runs.map((r) => `<tr><td>${r.run_id}</td><td>${r.topic}</td><td>${r.video ? `<a style="color:var(--cyan)" href="/media/videos/${r.video}" target="_blank">${r.video}</a>` : "-"}</td><td>${r.pack ? `<a style="color:var(--gold)" href="/media/packs/${r.pack}?download=1">${r.pack}</a>` : "-"}</td><td>${r.elapsed_sec}s</td></tr>`).join("") +
+            "</tbody></table>";
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function updateBadge(providers) {
+      if (!providers) return;
+      const p = $("providerSelect").value;
+      const info = providers[p] || {};
+      const badge = $("providerBadge");
+      badge.className = "badge " + (info.ready ? "ok" : "gold");
+      badge.textContent = info.ready ? `● ${p.toUpperCase()} Ready` : `● ${p.toUpperCase()} (Fallback: Offline)`;
+    }
+    $("providerSelect").addEventListener("change", () => updateBadge(window.__providers));
+
+    async function openOutputs() {
+      await postJson("/api/open-folder", {});
+    }
+
+    async function runNiche() {
+      $("nicheStatus").textContent = "Scanning...";
+      try {
+        const data = await postJson("/api/niche", { interest: $("nicheInput").value, ...commonProvider() });
+        $("nicheStatus").textContent = `Engine: ${data.engine_used}`;
+        const kws = (data.live_keywords || []).map((k) => `<span class="chip">${k}</span>`).join("");
+        const cards = data.niches.map((n) => `
+          <div class="mini">
+            <h3>${n.niche}</h3>
+            <div class="score">${n.opportunity_score}<span style="font-size:13px;color:var(--muted)">/100</span></div>
+            <div class="meta">Demand: ${n.demand} • Competition: ${n.competition} • RPM: ${n.rpm_usd}<br/>${n.monetization}</div>
+            <div class="chips">${(n.seed_keywords || []).map((k) => `<span class="chip">${k}</span>`).join("")}</div>
+          </div>`).join("");
+        $("nicheResult").innerHTML = `<pre class="out">${data.strategist_note}</pre>${kws ? `<div class="chips" style="margin-top:10px;">${kws}</div>` : ""}<div class="grid-cards">${cards}</div>`;
+      } catch (e) { $("nicheStatus").textContent = e.message; }
+    }
+
+    async function runIdeas() {
+      $("ideaStatus").textContent = "Generating...";
+      try {
+        const data = await postJson("/api/ideas", { topic: $("ideaTopic").value, ...commonProvider() });
+        $("ideaStatus").textContent = `Engine: ${data.engine_used}`;
+        const hooksHtml = data.hooks.map((h) => `<div class="mini"><h3>${h.type}</h3><div class="meta"><strong>0:00 Visual:</strong> ${h.visual_0s}</div><p style="margin:8px 0 0;font-size:13px;">"${h.spoken}"</p></div>`).join("");
+        const rows = data.titles.map((t) => `<tr><td>${t.rank}</td><td>${t.title} ${t.test_and_compare ? '<span class="badge gold" style="padding:2px 7px;font-size:10px;">TOP 3</span>' : ""}</td><td>${t.formula}</td><td>${t.length} / 60</td><td>${t.mobile_safe ? '<span style="color:var(--emerald)">OK</span>' : '<span style="color:var(--red)">Check</span>'}</td></tr>`).join("");
+        $("ideaResult").innerHTML = `<div class="grid-cards">${hooksHtml}</div><table style="margin-top:16px;"><thead><tr><th>#</th><th>Title</th><th>Formula</th><th>Chars</th><th>Phone</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch (e) { $("ideaStatus").textContent = e.message; }
+    }
+
+    async function runScript() {
+      $("scriptStatus").textContent = "Writing...";
+      try {
+        const data = await postJson("/api/script", {
+          topic: $("scriptTopic").value,
+          repo_url: $("scriptRepo").value,
+          store_url: $("scriptStore").value,
+          ...commonProvider(),
+        });
+        $("shortScriptBox").value = data.short_script;
+        $("vidScript").value = data.short_script;
+        $("descBox").value = data.description;
+        $("tagsBox").value = data.tags.join(", ");
+        const v = data.seo_validation;
+        $("seoBadges").innerHTML =
+          `<span class="badge ${v.valid ? "ok" : "err"}">${v.valid ? "SEO Rules Passed" : "Needs Fix"}</span>` +
+          `<span class="badge">Human Score: ${data.human_score}/100</span>` +
+          `<span class="badge">${v.chapter_count} Chapters</span>` +
+          `<span class="badge">${v.hashtag_count} Hashtags</span>` +
+          `<span class="badge">${v.tags_chars}/500 Tag Chars</span>`;
+        $("scriptStatus").textContent = `Engine: ${data.engine_used}`;
+      } catch (e) { $("scriptStatus").textContent = e.message; }
+    }
+
+    async function runHumanize() {
+      const data = await postJson("/api/humanize", { text: $("shortScriptBox").value });
+      $("shortScriptBox").value = data.text;
+      $("scriptStatus").textContent = `Human Score: ${data.human_score}/100` + (data.flagged.length ? ` (swapped: ${data.flagged.join(", ")})` : " (clean!)");
+    }
+
+    async function runVideo() {
+      const btn = $("btnRenderVid");
+      btn.disabled = true;
+      $("vidStatus").textContent = "Rendering 3D video (15-35s)...";
+      try {
+        const data = await postJson("/api/video", {
+          title: $("vidTitle").value,
+          script: $("vidScript").value,
+          aspect: $("vidAspect").value,
+          voice_engine: $("vidVoice").value,
+          edge_voice: $("edgeVoiceSelect").value,
+          voice_file: $("vidFilePath").value,
+        });
+        $("packVideoFile").value = data.filename;
+        $("vidStatus").textContent = `Done! ${data.resolution} • ${data.duration_sec}s • ${(data.size_bytes / 1048576).toFixed(2)} MB`;
+        $("vidResult").innerHTML = `
+          <div class="video-wrap">
+            <video controls src="${data.url}"></video>
+            <div class="mini">
+              <h3>Rendered Output Ready</h3>
+              <div class="meta">File: ${data.filename}<br/>Voice: ${data.voice.engine_used}<br/>Note: ${data.voice.note}<br/>Captions: ${data.captions_count} chunks</div>
+              <div style="margin-top:14px;">
+                <a class="btn gold" href="${data.url}?download=1">Download MP4</a>
+              </div>
+            </div>
+          </div>`;
+      } catch (e) { $("vidStatus").textContent = e.message; }
+      btn.disabled = false;
+    }
+
+    async function runPack() {
+      $("packStatus").textContent = "Packaging...";
+      try {
+        const data = await postJson("/api/pack", {
+          title: $("packTitle").value,
+          description: $("descBox").value || "Built with YT Autopilot Agents Studio.\n\n#youtubeautomation #aiagents #python",
+          tags: $("tagsBox").value || "youtube automation, ai agents, python",
+          video_filename: $("packVideoFile").value,
+        });
+        $("packStatus").textContent = `Saved ${data.pack_filename}`;
+        $("packResult").innerHTML = `
+          <div class="video-wrap">
+            <img class="thumb" src="${data.thumbnail_url}" alt="Generated Thumbnail" />
+            <div class="mini">
+              <h3>Upload Bundle Ready</h3>
+              <div class="meta">Thumbnail: ${data.thumbnail_filename} (${(data.thumbnail_bytes / 1024).toFixed(1)} KB &lt; 2 MB limit)<br/>ZIP Kit: ${data.pack_filename} (${(data.size_bytes / 1024).toFixed(1)} KB)</div>
+              <div style="margin-top:14px;"><a class="btn gold" href="${data.pack_url}">Download Upload ZIP</a></div>
+            </div>
+          </div>`;
+      } catch (e) { $("packStatus").textContent = e.message; }
+    }
+
+    async function runAutopilot() {
+      const btn = $("btnAutopilot");
+      btn.disabled = true;
+      $("autoStatus").textContent = "Running all 6 agents (Niche → Script → Voice → 3D Video → Pack)...";
+      try {
+        const data = await postJson("/api/autopilot", {
+          topic: $("autoTopic").value,
+          aspect: $("autoAspect").value,
+          voice_engine: $("autoVoice").value,
+          edge_voice: $("edgeVoiceSelect").value || "en-US-AndrewMultilingualNeural",
+          repo_url: $("autoRepo").value,
+          store_url: $("autoStore").value,
+          ...commonProvider(),
+        });
+        $("autoStatus").textContent = `Complete in ${data.elapsed_sec}s!`;
+        $("autoResult").innerHTML = `
+          <div class="video-wrap">
+            <video controls src="${data.video.url}"></video>
+            <div class="mini">
+              <h3>${data.ideas.titles[0].title}</h3>
+              <div class="meta">
+                Opportunity Score: <strong>${data.niche.niches[0].opportunity_score}/100</strong><br/>
+                Human Score: <strong>${data.script_seo.human_score}/100</strong><br/>
+                Voice: ${data.voice.engine_used}<br/>
+                Output: ${data.video.resolution} • ${data.video.duration_sec}s
+              </div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn" href="${data.video.url}?download=1">Download MP4</a>
+                <a class="btn gold" href="${data.publish_pack.pack_url}">Download ZIP Pack</a>
+              </div>
+              <pre class="out">${data.script_seo.description}</pre>
+            </div>
+          </div>`;
+        loadStatus();
+      } catch (e) { $("autoStatus").textContent = e.message; }
+      btn.disabled = false;
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>

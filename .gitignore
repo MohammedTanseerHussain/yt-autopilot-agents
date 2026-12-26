@@ -1,0 +1,20 @@
+# Secrets & environment
+.env
+client_secrets.json
+token.json
+
+# Generated outputs & personal voice/model files
+outputs/
+voice_models/
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.zip
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
