@@ -373,9 +373,10 @@ def _get_captions(script_text: str, audio_path: pathlib.Path | None, dur: float)
 
             arr = _load_audio_16k_mono(audio_path)
             model = WhisperModel("small.en", device="cpu", compute_type="int8", local_files_only=True)
-            segs, _ = model.transcribe(arr, word_timestamps=True, vad_filter=False, initial_prompt=script_text[:240])
+            segs, _ = model.transcribe(arr, word_timestamps=True, vad_filter=False)
             raw = [(w.word, float(w.start), float(w.end)) for seg in segs if seg.words for w in seg.words]
-            if raw:
+            min_expected = max(4, len(script_text.split()) // 2)
+            if len(raw) >= min_expected and raw[0][1] < 2.5:
                 return group_caption_words(raw)
         except Exception:
             pass
